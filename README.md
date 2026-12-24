@@ -1,302 +1,192 @@
-<div align="center">
+# GitHub Copilot: Enterprise Guidance for IRENX-ai
 
-# IRENX
-### PRIME AI · OMNIROUTE · EDGE INTELLIGENCE
+## Purpose
 
-**A self-hosted AI intelligence gateway built for precision, control, and elegant simplicity.**
+This repository is primarily TypeScript-based (approximately 63%), with supporting Shell, JavaScript, HTML, Rust, and Python usage. GitHub Copilot is a valuable acceleration tool for this codebase, especially for TypeScript service code, frontend components, API typing, tests, and repetitive implementation work.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Intrvrt6/IRENX-ai/rust-edge.yml?label=CI&style=flat-square)](https://github.com/Intrvrt6/IRENX-ai/actions)
-[![License](https://img.shields.io/github/license/Intrvrt6/IRENX-ai?style=flat-square)](LICENSE)
-[![Rust](https://img.shields.io/badge/Rust-WASM-canary-111111?style=flat-square&logo=rust)](rust/)
-[![Self Hosted](https://img.shields.io/badge/Self--Hosted-Yes-111111?style=flat-square)](#deployment)
+This guide defines how to use Copilot responsibly in IRENX-ai and how to validate AI-assisted changes before they are merged.
 
-</div>
+## Scope
 
-<p align="center">
-  <img src="docs/assets/irenx-terminal.svg" alt="IRENX PRIME AI terminal showcase" width="100%" />
-</p>
+This guidance applies to:
+- new feature development
+- refactors and cleanup
+- API and UI work
+- test generation
+- bug investigation and root-cause analysis
+- infrastructure and deployment automation
 
-> **IRENX is intentionally simple on the surface and disciplined underneath.**
-> One gateway. One routing layer. Controlled integrations. Fail-fast CI. Regression gates before `main`.
+## Core principles
 
----
-
-## ✦ What is IRENX?
-
-IRENX PRIME AI is a **self-hosted AI gateway and intelligence terminal** combining:
-
-- **OmniRoute Core Router V2** — task-aware provider routing, scoring, budget guards, timeout and circuit-breaker logic.
-- **OpenAI-compatible gateway** — designed for OmniCopilot and compatible clients.
-- **Dify bridge** — server-side workflows and chat integration.
-- **Live market layer** — normalized market data endpoints for supported symbols.
-- **Cloudflare Rust/WASM canary** — isolated edge runtime, promoted only after verification.
-- **Fail-fast CI + regression gates** — broken changes stop before they reach `main`.
-- **Self-hosted deployment** — Bun + Docker + Caddy, with no dependency on Vercel.
-
-### Design language
-
-**Black. Gold. Quiet. Precise.**
-
-The repository intentionally favors a premium, minimal visual identity instead of a crowded dashboard aesthetic.
+1. Copilot accelerates work; it does not replace engineering judgment.
+2. Every generated or modified change must be reviewed by a human.
+3. Security, data handling, and permission logic must be validated explicitly.
+4. AI-generated code must follow repository architecture, type safety, and code quality standards.
+5. Generated code must be explainable and maintainable.
 
 ---
 
-## ◈ Architecture
+## 1. Recommended usage by task type
 
-<p align="center">
-  <img src="docs/assets/irenx-architecture.svg" alt="IRENX architecture and regression gate" width="100%" />
-</p>
+### Use Copilot for
+- generating TypeScript interfaces, types, and API contracts
+- writing unit and integration tests
+- scaffolding repetitive components, helpers, and reducers
+- explaining existing TypeScript logic in plain English
+- generating initial implementation drafts for CRUD, validation, and schema work
+- refactoring repeated patterns and mechanical changes
 
-```text
-Client
-  │
-  ▼
-Public API / OpenAI-compatible Gateway
-  │
-  ▼
-IRENX Core Router V2
-  │
-  ▼
-OmniRoute
-  │
-  ├── GPT
-  ├── Claude
-  ├── Gemini
-  ├── Qwen
-  ├── DeepSeek
-  └── other providers
-
-Optional integrations
-  ├── Dify
-  ├── MCP
-  └── Rust/WASM edge canary
-```
-
-### Runtime authority
-
-The TypeScript/Bun gateway remains the production authority. The Rust/WASM worker is a **controlled canary**, not an automatic replacement.
-
-Promotion requires the relevant quality and runtime checks to pass.
+### Do not use Copilot as a replacement for
+- architecture decisions
+- security review
+- production readiness checks
+- access-control and authorization validation
+- final code review before merge
+- compliance-sensitive logic or inference decisions
 
 ---
 
-## ◇ Repository structure
+## 2. Repository-specific guidance for IRENX-ai
 
-```text
-IRENX-ai/
-├── index.html                 # PRIME terminal UI
-├── api/                       # public API + AI gateway
-│   └── v1/                    # OpenAI-compatible surface
-├── src/omniroute/             # Core routing intelligence
-├── mcp/                       # MCP integration surface
-├── worker/                    # Cloudflare TypeScript worker
-├── rust/                      # Rust/WASM edge canary
-├── docs/                      # architecture + operations
-│   └── assets/                # premium repository showcase graphics
-├── .github/workflows/         # CI / governance / regression gates
-├── Dockerfile                 # self-hosted image
-├── docker-compose.yml         # production compose stack
-├── Caddyfile                  # HTTPS reverse proxy
-├── wrangler.toml              # Cloudflare configuration
-└── deploy.sh                  # deployment + health checks
-```
+Because this repository is heavily TypeScript-based, Copilot is most effective when prompts are explicit about:
+- the target TypeScript module or component
+- exact input and output types
+- API contracts and response shapes
+- runtime assumptions
+- edge cases, error handling, and retry behavior
+- required tests and validation steps
+
+### Good prompt pattern for this repo
+> Generate a TypeScript function in `[file path]` that takes `[input type]` and returns `[output type]`. Validate all required fields, handle `null`/`undefined` gracefully, keep the function side-effect free, and add Jest or Vitest tests for success, validation failure, and edge cases.
+
+### Avoid weak prompts like
+> Write a helper for this.
+
+Weak prompts usually produce low-quality guesses and require significant rework.
 
 ---
 
-## ⚡ Fail-fast CI & regression gates
+## 3. Required review standards
 
-IRENX treats CI as a **merge boundary**, not a notification system.
+Before accepting any Copilot-generated change:
+- read the code carefully before merging it
+- confirm it matches the existing architecture and coding patterns
+- validate all error paths and edge cases
+- ensure type safety and null handling is correct
+- run the relevant tests, linting, and static checks
+- verify security-sensitive logic with a human reviewer
 
-```text
-PR / PUSH
-   │
-   ├─ source / governance validation
-   ├─ formatting
-   ├─ lint / Clippy
-   ├─ regression tests
-   ├─ WASM build
-   ├─ worker-build validation
-   └─ Wrangler dry-run
-          │
-          ▼
-       ALL PASS
-          │
-          ▼
-      eligible for main
-```
-
-The principle is strict:
-
-> **If a required check fails, downstream verification stops and the change is not production-ready.**
-
-This prevents a formatting or compilation regression from being hidden behind later checks.
+### Minimum validation for TypeScript code
+- TypeScript compile check
+- unit tests for changed behavior
+- linting or formatting checks
+- dependency review if new packages are introduced
+- input validation review for API, env, and user data
 
 ---
 
-## ◎ API surface
+## 4. Security and IP controls
 
-| Endpoint | Purpose |
-|---|---|
-| `GET /api/health` | Market + AI gateway health |
-| `GET /api/ai/health` | AI Core Router observability |
-| `GET /api/ai/route?prompt=...` | Route-selection dry run |
-| `POST /api/ai` | Task-aware AI request |
-| `GET /api/v1/models` | OpenAI-compatible model catalog |
-| `POST /api/v1/chat/completions` | OpenAI-compatible chat gateway |
-| `GET /api/market?symbol=XAUUSD` | Normalized latest quote |
-| `WS /api/ws` | Browser WebSocket stream |
+### AI-generated code policy
+- Treat generated code as draft material unless reviewed and verified.
+- Do not merge code you cannot explain or reason about.
+- Check for obvious similarity to public code or incompatible licensing patterns.
+- Ensure generated code aligns with repository conventions and architecture.
 
-Supported market symbols currently include `XAUUSD`, `EURUSD`, `GBPUSD`, `USDJPY`, and `NAS100`.
+### Security requirements
+Generated code must be checked for:
+- unsafe input handling
+- missing validation
+- secret leakage in config or logs
+- weak auth or authorization checks
+- improper use of environment variables
+- unsafe dependency choices
+- vulnerable serialization or deserialization patterns
+- insufficient error handling in network or external integrations
 
----
-
-## ⌁ OmniRoute Core Router V2
-
-IRENX adds an application-level policy layer in front of OmniRoute without duplicating OmniRoute's provider registry.
-
-### Resilience
-
-- Circuit breaker with cooldown and recovery probing.
-- Request timeout.
-- Provider fallback delegated to OmniRoute.
-- Observability around routing decisions.
-
-### Budget / quota guard
-
-```text
-IRENX_AI_BUDGET_USD=2
-IRENX_AI_MAX_REQUESTS=0
-IRENX_AI_MAX_TOKENS=0
-IRENX_INPUT_USD_PER_1M=3
-IRENX_OUTPUT_USD_PER_1M=15
-IRENX_EST_OUTPUT_TOKENS=1200
-```
-
-`0` means unlimited for request/token quotas.
+### Required review gates
+- human review before merge
+- security review for auth, tokens, permissions, or data access changes
+- explicit validation of secrets, environment config, and outbound requests
+- no production merge based solely on AI output
 
 ---
 
-## ◇ OmniCopilot
+## 5. Prompting best practices for this repo
 
-```text
-VS Code / Copilot Chat
-        │
-        ▼
-   OmniCopilot
-        │
-        ▼
-https://ai.irenx.com/api/v1
-        │
-        ▼
- IRENX Core Router
-        │
-        ▼
-    OmniRoute
-```
+### Recommended prompt structure
+Use this pattern for complex tasks:
 
-By default, `IRENX_COPILOT_RESPECT_MODEL=0`, allowing IRENX to classify the workload and select a route family. Set it to `1` to respect the model selected by the client.
+- Goal: what should the code do?
+- Context: which file, module, or service?
+- Constraints: TypeScript types, performance, API behavior, edge cases
+- Output: expected return shape or file changes
+- Validation: tests or checks required
 
----
+Example:
+> Review the TypeScript module in `src/services/auth.ts`. Add a typed helper that validates a JWT payload, returns a structured error object for invalid tokens, and preserves current API contract compatibility. Include unit tests for valid, expired, malformed, and missing token cases.
 
-## ◇ Dify
-
-IRENX provides a server-side Dify bridge:
-
-- `GET /api/dify/health`
-- `POST /api/dify/workflows/run`
-- `POST /api/dify/chat-messages`
-
-Dify remains an external/self-hosted application engine.
+### For large tasks
+Break work into smaller prompts:
+- design the function signature
+- implement the logic
+- add tests
+- review for edge cases
+- perform final validation
 
 ---
 
-## Deployment
+## 6. Team workflow
 
-IRENX is designed for a normal Linux VPS/server using Docker and Caddy.
+Use this workflow for all AI-assisted work:
 
-### Requirements
-
-- Linux VPS/server
-- Docker Engine
-- Docker Compose plugin
-- Ports `80/tcp` and `443/tcp`
-- DNS `ai.irenx.com` → server IP
-
-### Environment
-
-```bash
-cp .env.example .env
-```
-
-At minimum:
-
-```text
-OMNIROUTE_BASE_URL=http://127.0.0.1:20128
-OMNIROUTE_API_KEY=...
-TWELVEDATA_API_KEY=...
-```
-
-For Dify:
-
-```text
-DIFY_BASE_URL=http://dify-api:5001
-DIFY_API_KEY=...
-```
-
-**Never commit `.env`, credentials, API keys, or provider secrets.**
-
-### Start
-
-```bash
-bash deploy.sh
-```
-
-or:
-
-```bash
-docker compose up -d --build
-```
-
-### Verify
-
-```bash
-curl -fsS https://ai.irenx.com/api/health
-curl -fsS https://ai.irenx.com/api/ai/health
-```
+1. Define the requirement clearly.
+2. Provide exact file paths or symbol names.
+3. Ask Copilot for a small, bounded implementation.
+4. Review the output in context.
+5. Validate with tests, type checks, and linting.
+6. Check security, error handling, and auth/authorization boundaries.
+7. Submit for human review.
+8. Merge only after approval.
 
 ---
 
-## Security posture
+## 7. Prompt templates for IRENX-ai
 
-IRENX follows a controlled architecture boundary:
+### TypeScript utility or service
+> Implement a TypeScript helper in `[path]` that accepts `[input type]` and returns `[output type]`. Validate required fields, handle `null` and `undefined`, and preserve existing error semantics. Add tests for happy path, invalid input, and edge cases.
 
-- Credentials stay server-side.
-- Public API access is separated from provider credentials.
-- Rust/WASM is treated as a canary until verified.
-- CI is designed to fail fast on regressions.
-- Production deployment is self-hosted and explicit.
+### Frontend component
+> Create a React/TypeScript component in `[path]` that renders `[behavior]`. Use typed props, accessible markup, loading and error states, and include unit tests for render, interaction, and recovery behavior.
+
+### API contract or DTO work
+> Define TypeScript interfaces for `[API endpoint]` based on the expected payload and response. Keep names consistent with the repo conventions, include optional fields accurately, and document assumptions in comments.
+
+### Bug investigation
+> Explain the TypeScript code in `[path]` and identify likely failure points for `[bug symptom]`. Suggest the most probable root cause, validation steps, and a minimal fix with tests.
+
+### Security review
+> Review this TypeScript code for security issues. Focus on validation, token handling, user input, authorization checks, and unsafe external calls. Provide a prioritized fix list and minimal patch recommendations.
 
 ---
 
-## ✦ Philosophy
+## 8. Final policy
 
-```text
-LESS NOISE.
-MORE SIGNAL.
+GitHub Copilot is a force multiplier for IRENX-ai, especially in TypeScript-heavy development, but it must be treated as a tool, not a substitute for engineering responsibility.
 
-SIMPLE INTERFACE.
-SERIOUS ENGINEERING.
+All AI-assisted code must be:
+- reviewed by a human
+- consistent with repository patterns
+- validated with tests and tooling
+- secure by default
+- explainable and maintainable
 
-FAST FAILURE.
-SAFE PROMOTION.
+This repository should use Copilot to move faster without lowering engineering standards.
 
-ONE GATEWAY.
-FULL CONTROL.
-```
+---
 
-<div align="center">
-
-### IRENX PRIME AI
-**Precision over noise. Control over complexity.**
-
-</div>
+## 9. Useful references
+- GitHub Copilot documentation
+- repository test and lint tooling
+- repo coding standards and architecture patterns
+- internal PR review and deployment policies
